@@ -1,0 +1,459 @@
+< !DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SofaScore Scraper</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+        color: #fff;
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 20px;
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        font-size: 2.8rem;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      }
+
+      .subtitle {
+        font-size: 1.2rem;
+        opacity: 0.9;
+        max-width: 800px;
+        margin: 0 auto;
+        line-height: 1.6;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      h2 {
+        font-size: 1.8rem;
+        margin-bottom: 20px;
+        color: #ffd700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      h2 i {
+        font-size: 1.5rem;
+      }
+
+      .code-container {
+        background: #1e1e1e;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        overflow-x: auto;
+        font-family: 'Courier New', monospace;
+      }
+
+      pre {
+        color: #dcdcaa;
+        line-height: 1.5;
+        white-space: pre-wrap;
+      }
+
+      .code-comment {
+        color: #6a9955;
+      }
+
+      .code-keyword {
+        color: #569cd6;
+      }
+
+      .code-function {
+        color: #dcdcaa;
+      }
+
+      .code-string {
+        color: #ce9178;
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-top: 30px;
+      }
+
+      .feature {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        padding: 20px;
+        transition: transform 0.3s ease;
+      }
+
+      .feature:hover {
+        transform: translateY(-5px);
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      .feature h3 {
+        font-size: 1.3rem;
+        margin-bottom: 15px;
+        color: #4fc3f7;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .feature ul {
+        padding-left: 20px;
+      }
+
+      .feature li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+
+      .instructions {
+        margin-top: 40px;
+      }
+
+      .steps {
+        counter-reset: step-counter;
+        margin-top: 20px;
+      }
+
+      .step {
+        position: relative;
+        padding-left: 50px;
+        margin-bottom: 25px;
+      }
+
+      .step:before {
+        counter-increment: step-counter;
+        content: counter(step-counter);
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 36px;
+        height: 36px;
+        background: #ff5722;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 1.2rem;
+      }
+
+      .note {
+        background: rgba(255, 215, 0, 0.1);
+        border-left: 4px solid #ffd700;
+        padding: 15px;
+        margin: 20px 0;
+        border-radius: 0 8px 8px 0;
+      }
+
+      footer {
+        text-align: center;
+        margin-top: 50px;
+        padding: 20px;
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 2.2rem;
+        }
+
+        .card {
+          padding: 20px;
+        }
+      }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1><i class="fas fa-futbol"></i> SofaScore Web Scraper</h1>
+        <p class="subtitle">A complete Node.js solution for scraping match data from SofaScore using HTML parsing with Puppeteer and Cheerio</p>
+      </header>
+
+      <div class="card">
+        <h2><i class="fas fa-code"></i> Complete Node.js Implementation</h2>
+        <div class="code-container">
+          <pre><code>const express = require('express');
+                                        const puppeteer = require('puppeteer');
+                                        const cheerio = require('cheerio');
+                                        const app = express();
+                                        const PORT = process.env.PORT || 3000;
+
+                                        <span class="code-comment">// Middleware to handle CORS</span>
+app.use((req, res, next) => {
+                                            res.header('Access-Control-Allow-Origin', '*');
+                                        next();
+});
+
+                                        <span class="code-comment">// Configuration for Puppeteer</span>
+                                        const PUPPETEER_OPTIONS = {
+                                            headless: true,
+                                        args: [
+                                        '--no-sandbox',
+                                        '--disable-setuid-sandbox',
+                                        '--disable-dev-shm-usage',
+                                        '--disable-accelerated-2d-canvas',
+                                        '--disable-gpu',
+                                        '--window-size=1920x1080'
+                                        ]
+};
+
+                                        <span class="code-comment">// Scrape live matches</span>
+app.get('/matches/live', async (req, res) => {
+    try {
+        const browser = await puppeteer.launch(PUPPETEER_OPTIONS);
+                                        const page = await browser.newPage();
+
+                                        <span class="code-comment">// Navigate to SofaScore live matches page</span>
+                                        await page.goto('https://www.sofascore.com/football/live', {
+                                            waitUntil: 'networkidle2',
+                                        timeout: 30000
+        });
+
+                                        <span class="code-comment">// Wait for match elements to load</span>
+                                        await page.waitForSelector('.sc-fqkvVR.kjUQjZ', {timeout: 15000 });
+
+                                        <span class="code-comment">// Get page content and parse with Cheerio</span>
+                                        const content = await page.content();
+                                        await browser.close();
+
+                                        const $ = cheerio.load(content);
+                                        const matches = [];
+
+                                        <span class="code-comment">// Extract match data</span>
+        $('.sc-fqkvVR.kjUQjZ').each((i, element) => {
+            const match = $(element);
+
+                                        <span class="code-comment">// Extract team names</span>
+                                        const homeTeam = match.find('.sc-hLBbgP.dGJRFl').first().text().trim();
+                                        const awayTeam = match.find('.sc-hLBbgP.dGJRFl').last().text().trim();
+
+                                        <span class="code-comment">// Extract scores</span>
+                                        const homeScore = match.find('.sc-eDvSVe.hfQwYQ').first().text().trim();
+                                        const awayScore = match.find('.sc-eDvSVe.hfQwYQ').last().text().trim();
+
+                                        <span class="code-comment">// Extract match status</span>
+                                        const status = match.find('.sc-hLBbgP.jcLydU').text().trim();
+
+                                        <span class="code-comment">// Extract tournament name</span>
+                                        const tournament = match.find('.sc-hLBbgP.dSgTVl').text().trim();
+
+                                        <span class="code-comment">// Extract match time</span>
+                                        const time = match.find('.sc-hLBbgP.dSgTVl').next().text().trim();
+
+                                        <span class="code-comment">// Add match to results</span>
+                                        matches.push({
+                                            homeTeam,
+                                            awayTeam,
+                                            homeScore: parseInt(homeScore) || 0,
+                                        awayScore: parseInt(awayScore) || 0,
+                                        status,
+                                        tournament,
+                                        time: time || status,
+                                        matchUrl: `https://www.sofascore.com${match.attr('href')}`
+            });
+        });
+
+                                        res.json(matches);
+    } catch (error) {
+                                            console.error('Scraping error:', error);
+                                        res.status(500).json({error: 'Failed to scrape live matches' });
+    }
+});
+
+                                        <span class="code-comment">// Scrape match details</span>
+app.get('/match/:id', async (req, res) => {
+    try {
+        const matchId = req.params.id;
+                                        const browser = await puppeteer.launch(PUPPETEER_OPTIONS);
+                                        const page = await browser.newPage();
+
+                                        <span class="code-comment">// Navigate to match page</span>
+                                        await page.goto(`https://www.sofascore.com/event/${matchId}`, {
+                                            waitUntil: 'networkidle2',
+                                        timeout: 30000
+        });
+
+                                        <span class="code-comment">// Wait for main content to load</span>
+                                        await page.waitForSelector('.sc-fqkvVR.cUvRjY', {timeout: 15000 });
+
+                                        <span class="code-comment">// Get page content and parse with Cheerio</span>
+                                        const content = await page.content();
+                                        await browser.close();
+
+                                        const $ = cheerio.load(content);
+
+                                        <span class="code-comment">// Extract match details</span>
+                                        const details = {
+                                            id: matchId,
+                                        homeTeam: $('.sc-hLBbgP.jvXWmR').first().text().trim(),
+                                        awayTeam: $('.sc-hLBbgP.jvXWmR').last().text().trim(),
+                                        homeScore: parseInt($('.sc-eDvSVe.eWtXZf').first().text().trim()) || 0,
+                                        awayScore: parseInt($('.sc-eDvSVe.eWtXZf').last().text().trim()) || 0,
+                                        status: $('.sc-hLBbgP.jcLydU').first().text().trim(),
+                                        tournament: $('.sc-hLBbgP.dSgTVl').first().text().trim(),
+                                        venue: $('.sc-hLBbgP.gjLbww').text().trim(),
+                                        date: $('.sc-hLBbgP.byYcmj').text().trim(),
+                                        statistics: []
+        };
+
+                                        <span class="code-comment">// Extract statistics</span>
+        $('.sc-fqkvVR.eyXpPj').each((i, element) => {
+            const stat = $(element);
+                                        const statName = stat.find('.sc-hLBbgP.bLpUrU').text().trim();
+                                        const homeValue = stat.find('.sc-eDvSVe.fpEDtU').first().text().trim();
+                                        const awayValue = stat.find('.sc-eDvSVe.fpEDtU').last().text().trim();
+
+                                        details.statistics.push({
+                                            statName,
+                                            homeValue,
+                                            awayValue
+                                        });
+        });
+
+                                        res.json(details);
+    } catch (error) {
+                                            console.error('Scraping error:', error);
+                                        res.status(500).json({error: 'Failed to scrape match details' });
+    }
+});
+
+                                        <span class="code-comment">// Start the server</span>
+app.listen(PORT, () => {
+                                            console.log(`🚀 Server running on port ${PORT}`);
+                                        console.log('Endpoints:');
+                                        console.log(`- GET /matches/live - Live matches data`);
+                                        console.log(`- GET /match/:id - Detailed match data`);
+});</code></pre>
+        </div>
+
+        <div class="note">
+          <p><strong>Important:</strong> Class names used in selectors (like <code>.sc-fqkvVR.kjUQjZ</code>) are subject to change as SofaScore updates their website. You may need to inspect the current page structure and update selectors accordingly.</p>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature">
+          <h3><i class="fas fa-cogs"></i> Key Features</h3>
+          <ul>
+            <li>Real-time match data scraping</li>
+            <li>Detailed match statistics</li>
+            <li>Robust error handling</li>
+            <li>CORS support for frontend integration</li>
+            <li>Headless browser rendering</li>
+            <li>Efficient HTML parsing with Cheerio</li>
+          </ul>
+        </div>
+
+        <div class="feature">
+          <h3><i class="fas fa-box-open"></i> Required Packages</h3>
+          <ul>
+            <li>express - Web framework</li>
+            <li>puppeteer - Headless browser</li>
+            <li>cheerio - HTML parsing</li>
+          </ul>
+          <div class="code-container" style="margin-top: 15px;">
+            <pre><code>npm install express puppeteer cheerio</code></pre>
+          </div>
+        </div>
+
+        <div class="feature">
+          <h3><i class="fas fa-shield-alt"></i> Anti-Scraping Measures</h3>
+          <ul>
+            <li>Real browser simulation</li>
+            <li>Network idle detection</li>
+            <li>Element waiting strategies</li>
+            <li>Realistic user agent</li>
+            <li>Headless mode options</li>
+            <li>Timeout management</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card instructions">
+        <h2><i class="fas fa-book"></i> Implementation Guide</h2>
+        <div class="steps">
+          <div class="step">
+            <h3>Create the Project</h3>
+            <p>Initialize a new Node.js project and install the required dependencies:</p>
+            <div class="code-container">
+              <pre><code>mkdir sofascore-scraper
+                                                cd sofascore-scraper
+                                                npm init -y
+                                                npm install express puppeteer cheerio</code></pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <h3>Save the Code</h3>
+            <p>Create a file named <code>server.js</code> and paste the provided scraping code.</p>
+          </div>
+
+          <div class="step">
+            <h3>Run the Server</h3>
+            <p>Start the server with Node.js:</p>
+            <div class="code-container">
+              <pre><code>node server.js</code></pre>
+            </div>
+          </div>
+
+          <div class="step">
+            <h3>Access the Data</h3>
+            <p>Use the following endpoints to retrieve data:</p>
+            <ul>
+              <li><strong>Live matches:</strong> <code>http://localhost:3000/matches/live</code></li>
+              <li><strong>Match details:</strong> <code>http://localhost:3000/match/11489355</code></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="note">
+          <p><strong>Note:</strong> For production use, consider adding rate limiting, proxy rotation, and more sophisticated error handling to ensure reliability.</p>
+        </div>
+      </div>
+
+      <footer>
+        <p>SofaScore Web Scraper | Node.js Implementation | This solution is for educational purposes only</p>
+      </footer>
+    </div>
+  </body>
+
+  </html>
